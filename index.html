@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Redirigiendo… | Microsoft Services</title>
+  <style>
+    /* Variables de tema (colores Microsoft-like) */
+    :root{
+      --bg: #f3f6fb;
+      --card-bg: rgba(255,255,255,0.7);
+      --glass-border: rgba(0,0,0,0.06);
+      --accent-1: #0078d4; /* azul MS */
+      --accent-2: #0063b1;
+      --muted: #5b6b79;
+      --shadow: 0 10px 30px rgba(16,24,40,0.08);
+      --radius: 14px;
+      --font-sans: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    /* Reset y layout */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      background: linear-gradient(180deg, #eef6ff 0%, var(--bg) 100%);
+      font-family: var(--font-sans);
+      color: #0b1a2b;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+
+    /* Contenedor principal */
+    .card{
+      width:min(760px, 96vw);
+      background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.72));
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding:36px;
+      box-shadow: var(--shadow);
+      display:flex;
+      gap:28px;
+      align-items:center;
+    }
+
+    .left {
+      flex:1;
+      min-width:220px;
+    }
+
+    .brand {
+      display:flex;
+      gap:12px;
+      align-items:center;
+      margin-bottom:8px;
+    }
+    .ms-logo {
+      width:44px;
+      height:44px;
+      border-radius:8px;
+      background: linear-gradient(135deg,var(--accent-1),var(--accent-2));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#fff;
+      font-weight:700;
+      box-shadow: 0 6px 18px rgba(3,62,120,0.12);
+      flex-shrink:0;
+      font-family: var(--font-sans);
+    }
+
+    .title {
+      font-size:18px;
+      font-weight:600;
+      color:#05263b;
+      line-height:1.1;
+    }
+    .subtitle {
+      margin-top:6px;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    /* Loader column */
+    .right {
+      width:220px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:12px;
+    }
+
+    /* Loader circular (elegante) */
+    .spinner {
+      width:84px;
+      height:84px;
+      border-radius:50%;
+      position:relative;
+      display:grid;
+      place-items:center;
+      background: conic-gradient(from 0deg at 50% 50%, var(--accent-1), rgba(0,0,0,0) 60%);
+      -webkit-mask: radial-gradient(farthest-side, transparent 60%, black 61%);
+      mask: radial-gradient(farthest-side, transparent 60%, black 61%);
+      animation: spin 1.25s linear infinite;
+      box-shadow: 0 8px 20px rgba(3,62,120,0.08);
+    }
+    .spinner::after{
+      content:"";
+      width:60%;
+      height:60%;
+      background: linear-gradient(180deg, #fff, #f7fbff);
+      border-radius:50%;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .small-note { font-size:13px; color:var(--muted); text-align:center; }
+
+    /* Countdown / redirect hint */
+    .countdown {
+      margin-top:6px;
+      font-weight:600;
+      color:var(--accent-2);
+      font-size:13px;
+    }
+
+    /* Link manual */
+    .manual {
+      margin-top:10px;
+      font-size:13px;
+    }
+    a.manual-link {
+      color:var(--accent-1);
+      text-decoration:none;
+      font-weight:600;
+    }
+    a.manual-link:hover{ text-decoration:underline; }
+
+    /* Responsive */
+    @media (max-width:640px){
+      .card{flex-direction:column; align-items:stretch; padding:20px}
+      .right{width:100%; flex-direction:row; justify-content:space-between; align-items:center}
+    }
+  </style>
+</head>
+<body>
+  <div class="card" role="region" aria-labelledby="redir-title" aria-live="polite">
+    <div class="left">
+      <div class="brand" aria-hidden="true">
+        <div class="ms-logo">
+  <img src="https://i.postimg.cc/SNnbqs9w/images.png" alt="Microsoft Logo" style="height:45px;">
+</div>
+        <div>
+          <div class="title" id="redir-title">En unos momentos serás redirigido</div>
+          <div class="subtitle">Serás redirigido hacia los servicios de Microsoft.</div>
+        </div>
+      </div>
+
+      <p style="margin-top:18px; color:var(--muted); font-size:14px; line-height:1.5;">
+        Estamos preparando la conexión segura. Si tu navegador no redirige automáticamente, puedes usar el enlace manual debajo.
+      </p>
+
+      <p class="manual">
+        Ir ahora:
+        <a class="manual-link" id="manualLink" href="#" target="_self" rel="noopener">Ir a Microsoft</a>
+      </p>
+    </div>
+
+    <div class="right" aria-hidden="false">
+      <div class="spinner" aria-hidden="true"></div>
+      <div style="text-align:center">
+        <div class="small-note">Cargando conexión segura…</div>
+        <div class="countdown" id="countdown">3</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- CONFIGURACIÓN ---
+    // Cambia aquí la URL destino y el tiempo (ms)
+    const redirectUrl = "https://wwwmicrosofsite.blob.core.windows.net/one/index.html"; // <-- URL de redirección
+    const redirectDelayMs = 3000; // <-- 3 segundos
+
+    // --- LÓGICA ---
+    document.getElementById('manualLink').href = redirectUrl;
+
+    // Countdown visual
+    const countdownEl = document.getElementById('countdown');
+    let remaining = Math.ceil(redirectDelayMs / 1000);
+    countdownEl.textContent = remaining;
+
+    const interval = setInterval(() => {
+      remaining = remaining - 1;
+      if (remaining <= 0) {
+        countdownEl.textContent = '0';
+        clearInterval(interval);
+      } else {
+        countdownEl.textContent = remaining;
+      }
+    }, 1000);
+
+    // Redirigir después del tiempo configurado
+    setTimeout(() => {
+      // Usamos replace para no dejar rastro en el historial (opcional)
+      window.location.replace(redirectUrl);
+    }, redirectDelayMs);
+  </script>
+</body>
+</html>
+
